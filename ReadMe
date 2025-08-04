@@ -1,0 +1,88 @@
+# Resume Search System
+
+A streamlined web application for searching and previewing resumes (PDF/DOCX) with company-specific role filtering. Built with pure HTML/CSS/JS.
+
+![Screenshot](https://via.placeholder.com/800x500.png?text=Resume+Search+System) *(Replace with actual screenshot)*
+
+## Features
+- **Dual Search Interface**
+  - Company/Role search (`index.html`)
+  - Resume keyword search (`index.html`)
+- **PDF Preview** (`preview.html`)
+  - Embedded viewer with toolbar
+  - Error handling for missing files
+- **Interactive Elements**
+  - Dynamic suggestions
+  - Paginated results (10 items/page)
+  - Hover animations
+- **Zero Dependencies** (No external CSS/JS libraries)
+
+## File Structure
+project-root/
+├── index.html # Main search UI
+├── preview.html # Resume previewer
+└── Sc/
+└── Resumes/ # PDF storage
+├── ASU_.pdf
+└── khadar_.pdf
+
+## Setup & Usage 🚀
+1. **Place resumes** in `Sc/Resumes/` folder
+2. **Open `index.html`** in any browser
+3. **Search options**:
+   - Click company cards (HCL/Wipro/Accenture)
+   - Type keywords in search bar
+   - Use dropdown menu filters
+
+## Preview System
+- Click any resume → Opens `preview.html` with:
+  - PDF rendering
+  - Filename display
+  - Close button
+- Handles these paths:
+  ```javascript
+  // Local development path
+  iframe.src = `/Sc/Resumes/file.pdf`;
+  
+  // Absolute path fallback
+  iframe.src = `https://example.com/resumes/file.pdf`;
+
+  Browser Support 
+Browser	PDF Preview	DOCX Preview
+Chrome	Yes	 Download
+Firefox	Yes	 Download
+Edge	Yes	 Download
+
+Customization 
+To modify search categories:
+<!-- In index.html -->
+<div class="dropdown-content">
+  <a href="#"><i class="fas fa-laptop-code"></i> New Role</a>
+</div>
+
+<script>
+// Update suggestions array
+const roles = [
+  { name: 'New Role', icon: 'fas fa-icon' }
+];
+</script>  
+
+Troubleshooting:
+~~~~~~~~~~~~~~~~
+Issue: Blank preview window
+Fix:
+
+Check console for 404 errors
+
+Verify PDFs exist in Sc/Resumes/
+
+For local testing, use VS Code Live Server
+
+Issue: CORS errors
+Solution:
+~~~~~~~~~~~~
+// In preview.html
+iframe.src = URL.createObjectURL(file) // For uploaded files
+
+
+

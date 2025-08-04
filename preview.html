@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Preview</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        .preview-container {
+            position: fixed;
+            top: 50px; /* Adjusted for toolbar */
+            left: 0;
+            width: 100%;
+            height: calc(100% - 50px);
+            border: none;
+        }
+        .toolbar {
+            background-color: #4285F4;
+            color: white;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 50px;
+            box-sizing: border-box;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+        .error-message {
+            padding: 20px;
+            color: #d93025;
+            text-align: center;
+            margin-top: 100px;
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <span id="fileName">Resume Preview</span>
+        <button class="close-btn" onclick="window.close()">
+            <i class="fas fa-times"></i> Close
+        </button>
+    </div>
+    
+    <iframe class="preview-container" id="previewFrame"></iframe>
+    <div id="errorDisplay" class="error-message" style="display: none;"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const fileUrl = urlParams.get('file');
+            const fileName = urlParams.get('name') || 'Resume';
+            
+            document.getElementById('fileName').textContent = fileName;
+            
+            if (!fileUrl) {
+                showError("No file specified for preview");
+                return;
+            }
+
+            // Handle both local and absolute paths
+            let finalUrl = fileUrl;
+            
+            // For local development with Live Server
+            if (fileUrl.startsWith('Sc/Resumes/') || fileUrl.startsWith('resumes/')) {
+                finalUrl = fileUrl.startsWith('http') ? fileUrl : `/${fileUrl}`;
+            }
+            
+            // Set the iframe source
+            const iframe = document.getElementById('previewFrame');
+            iframe.src = finalUrl;
+            
+            // Handle loading errors
+            iframe.onerror = function() {
+                showError("Failed to load the PDF file. Please check the file path.");
+            };
+            
+            // Alternative PDF.js viewer fallback
+            if (navigator.userAgent.includes('Firefox') || navigator.userAgent.includes('Safari')) {
+                iframe.onload = function() {
+                    if (iframe.contentDocument.body.innerHTML === "") {
+                        showError("Browser cannot display PDF directly. Try downloading instead.");
+                    }
+                };
+            }
+        });
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('errorDisplay');
+            errorDiv.style.display = 'block';
+            errorDiv.textContent = message;
+            document.getElementById('previewFrame').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

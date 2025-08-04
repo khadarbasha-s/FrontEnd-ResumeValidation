@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <title>Resume Search System</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #f8f9fa;
+        color: #333;
+      }
+
+      .search-container {
+        max-width: 750px;
+        margin: 30px auto;
+        position: relative;
+      }
+
+      .search-box {
+        width: 75%;
+        padding: 15px 60px;
+        border: 2px solid #e0e0e0;
+        border-radius: 30px;
+        font-size: 18px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        height: 55px;
+        transition: all 0.3s ease;
+      }
+
+      .search-box:focus {
+        outline: none;
+        border-color: #4285f4;
+        box-shadow: 0 2px 15px rgba(66, 133, 244, 0.2);
+      }
+
+      .menu-icon {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        font-size: 22px;
+        color: #5f6368;
+      }
+
+      .search-icon {
+        position: absolute;
+        right: 100px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #4285f4;
+        cursor: pointer;
+        font-size: 22px;
+      }
+
+      /* .upload-icon {
+        position: absolute;
+        right: 30px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #5f6368;
+        font-size: 22px;
+        background-color: white;
+        border: 1px solid #dfe1e5;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+      }
+
+      .upload-icon:hover {
+        background-color: #f1f3f4;
+      } */
+
+      .dropdown-content {
+        display: none;
+        position: absolute;
+        left: 0;
+        top: 75px;
+        background-color: white;
+        width: 100%;
+        border: 1px solid #ddd;
+        border-radius: 0 0 15px 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        z-index: 10;
+        padding: 10px 0;
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      .dropdown-content a {
+        color: #202124;
+        padding: 12px 25px;
+        text-decoration: none;
+        display: block;
+        font-size: 16px;
+        transition: background-color 0.1s;
+      }
+
+      .dropdown-content a:hover {
+        background-color: #f1f3f4;
+      }
+
+      .suggestions {
+        display: none;
+        position: absolute;
+        width: 100%;
+        background-color: white;
+        border: 1px solid #ddd;
+        border-radius: 0 0 15px 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        z-index: 10;
+        top: 75px;
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      .suggestion-item {
+        padding: 12px 25px;
+        cursor: pointer;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        transition: background-color 0.1s;
+      }
+
+      .suggestion-item:hover {
+        background-color: #f1f3f4;
+      }
+
+      .suggestion-item i {
+        margin-right: 12px;
+        color: #5f6368;
+        width: 20px;
+        text-align: center;
+      }
+
+      .results-container {
+        max-width: 1000px;
+        margin: 40px auto;
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+        padding: 5px 20px;
+      }
+
+      .resume-item {
+        padding: 18px 15px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        transition: background-color 0.2s;
+      }
+
+      .resume-item:hover {
+        background-color: #f8f9fa;
+      }
+
+      .resume-item:last-child {
+        border-bottom: none;
+      }
+
+      .resume-icon {
+        margin-right: 20px;
+        font-size: 24px;
+        color: #d93025; /* Red for PDF */
+        min-width: 30px;
+        text-align: center;
+
+      }
+
+      .docx-icon {
+        color: #2b579a; /* Blue for DOCX */
+      }
+
+      .resume-info {
+        flex-grow: 1;
+        min-width: 0;
+      }
+
+      .resume-name {
+        font-weight: 500;
+        font-size: 17px;
+        color: #202124;
+        margin-bottom: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .resume-name a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .resume-name a:hover {
+        text-decoration: underline;
+        color: #1a73e8;
+      }
+
+      .resume-meta {
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+        color: #5f6368;
+      }
+
+      .resume-type {
+        background-color: #e8f0fe;
+        color: #1a73e8;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        margin-right: 10px;
+      }
+
+      .resume-actions {
+        display: flex;
+        align-items: center;
+        margin-left: 15px;
+      }
+
+      .download-btn {
+        background-color: #1a73e8;
+        color: white;
+        border: none;
+        border-radius: 100%;
+        padding: 8px 15px;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        transition: background-color 0.2s;
+      }
+
+      .download-btn:hover {
+        background-color: #1765cc;
+      }
+
+      .download-btn i {
+        margin-right: 6px;
+      }
+
+      .pagination {
+        display: flex;
+        justify-content: center;
+        margin: 25px 0 15px;
+      }
+
+      .page-btn {
+        padding: 8px 15px;
+        margin: 0 5px;
+        border: 1px solid #dadce0;
+        background-color: white;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .page-btn:hover {
+        border-color: #d2e3fc;
+        background-color: #f8f9fa;
+      }
+
+      .page-btn.active {
+        background-color: #1a73e8;
+        color: white;
+        border-color: #1a73e8;
+      }
+
+      .no-results {
+        text-align: center;
+        padding: 40px 20px;
+        color: #5f6368;
+      }
+
+      .no-results i {
+        font-size: 50px;
+        color: #dadce0;
+        margin-bottom: 15px;
+      }
+
+      .no-results p {
+        font-size: 16px;
+        margin: 5px 0;
+      }
+
+      /* Preview Page Styles */
+      .preview-container {
+        width: 100%;
+        height: 100vh;
+        border: none;
+      }
+
+      @media (max-width: 768px) {
+        .search-box {
+          padding: 12px 50px;
+          font-size: 16px;
+          height: 50px;
+        }
+
+        .menu-icon,
+        .search-icon,
+        .upload-icon {
+          font-size: 20px;
+        }
+
+        .upload-icon {
+          width: 40px;
+          height: 40px;
+        }
+
+        .resume-item {
+          padding: 15px 10px;
+          flex-wrap: wrap;
+        }
+
+        .resume-actions {
+          margin-left: 0;
+          margin-top: 10px;
+          width: 100%;
+          justify-content: flex-end;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="search-container">
+      <div class="menu-icon" id="menuIcon">
+        <i class="fas fa-bars"></i>
+      </div>
+      <input
+        type="text"
+        class="search-box"
+        id="searchBox"
+        placeholder="Search resumes by name, skill, or keyword..."
+      />
+      <div class="search-icon" id="searchIcon">
+        <i class="fas fa-search"></i>
+      </div>
+      <!-- <div class="upload-icon" id="uploadIcon">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <input
+          type="file"
+          id="fileInput"
+          accept=".pdf,.doc,.docx"
+          style="display: none"
+        />
+      </div> -->
+
+      <!-- Updated Dropdown Menu -->
+      <div class="dropdown-content" id="dropdownContent">
+        <a href="#"
+          ><i class="fas fa-laptop-code" style="margin-right: 10px"></i> Python
+          Developer</a
+        >
+        <a href="#"
+          ><i class="fas fa-coffee" style="margin-right: 10px"></i> Java
+          Developer</a
+        >
+        <a href="#"
+          ><i class="fas fa-code" style="margin-right: 10px"></i> Frontend
+          Developer</a
+        >
+        <a href="#"
+          ><i class="fas fa-bug" style="margin-right: 10px"></i> Testing
+          Engineer</a
+        >
+        <a href="#"
+          ><i class="fas fa-server" style="margin-right: 10px"></i> DevOps
+          Engineer</a
+        >
+      </div>
+
+      <div class="suggestions" id="suggestions">
+        <!-- Suggestions will be populated dynamically -->
+      </div>
+    </div>
+
+    <div class="results-container" id="resultsContainer">
+      <!-- Results will be populated dynamically -->
+    </div>
+
+    <script>
+      // Sample resume data (replace with your actual files)
+      const resumes = [
+        {
+          name: "ASU_Resume_Template_1.pdf",
+          url: "Sc/Resumes/ASU_Resume_Template_1.pdf",
+          type: "pdf",
+          date: "2023-10-15",
+        },
+        {
+          name: "ASU_Resume_Template_2.pdf",
+          url: "Sc/Resumes/ASU_Resume_Template_2.pdf",
+          type: "pdf",
+          date: "2023-11-02",
+        },
+        {
+          name: "ASU_Resume_Template_4.pdf",
+          url: "Sc/Resumes/ASU_Resume_Template_4.pdf",
+          type: "pdf",
+          date: "2023-09-28",
+        },
+        {
+          name: "ASU_Resume_Template_compressed.pdf",
+          url: "Sc/Resumes/ASU_Resume_Template_compressed.pdf",
+          type: "pdf",
+          date: "2023-11-15",
+        },
+        {
+          name: "ASU_Resume_Template_3.pdf",
+          url: "Sc/Resumes/ASU_Resume_Template_3.pdf",
+          type: "docx",
+          date: "2023-10-30",
+        },
+        {
+          name: "ASU_Resume_Template.pdf",
+          url: "Sc/Resumes/ASU_Resume_Template.pdf",
+          type: "pdf",
+          date: "2023-11-10",
+        },
+        {
+          name: "ASU_Resume_Template.pdf",
+          url: "Sc/Resumes/ASU_Resume_Template.pdf",
+          type: "pdf",
+          date: "2023-10-22",
+        },
+        {
+          name: "IT_resume.pdf",
+          url: "Sc/Resumes/IT_resume.pdf",
+          type: "pdf",
+          date: "2023-11-05",
+        },
+        {
+          name: "kadar_cv",
+          url: "Sc/Resumes/kadar_cv.pdf",
+          type: "pdf",
+          date: "2023-10-18",
+        },
+        {
+          name: "khadar_basha_cv.pdf",
+          url: "Sc/Resumes/khadar_basha_cv.pdf",
+          type: "pdf",
+          date: "2023-11-12",
+        },
+        {
+          name: "khadar_1.pdf",
+          url: "Sc/Resumes/khadar_1.pdf",
+          type: "pdf",
+          date: "2023-10-05",
+        },
+        {
+          name: "khadar_basha_cv.pdf",
+          url: "Sc/Resumes/khadar_basha_cv.pdf",
+          type: "pdf",
+          date: "2023-11-08",
+        },
+        {
+          name: "khadar_cv_main.pdf",
+          url: "Sc/Resumes/khadar_cv_main.pdf",
+          type: "pdf",
+          date: "2023-10-25",
+        },
+        {
+          name: "khadar_cv.pdf",
+          url: "Sc/Resumes/khadar_cv.pdf",
+          type: "pdf",
+          date: "2023-11-18",
+        },
+        {
+          name: "khadar_d.pdf",
+          url: "Sc/Resumes/khadar_d.pdf",
+          type: "pdf",
+          date: "2023-10-12",
+        },
+      ];
+
+      // DOM elements
+      const menuIcon = document.getElementById("menuIcon");
+      const searchBox = document.getElementById("searchBox");
+      const searchIcon = document.getElementById("searchIcon");
+      const uploadIcon = document.getElementById("uploadIcon");
+      const dropdownContent = document.getElementById("dropdownContent");
+      const suggestions = document.getElementById("suggestions");
+      const resultsContainer = document.getElementById("resultsContainer");
+      const fileInput = document.getElementById("fileInput");
+
+      // Pagination variables
+      let currentPage = 1;
+      const itemsPerPage = 10;
+      let filteredResumes = [...resumes].sort((a, b) =>
+        a.name.localeCompare(b.name)
+      );
+
+      // Initial display
+      displayResumes(filteredResumes, currentPage);
+
+      // Toggle dropdown menu
+      menuIcon.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdownContent.style.display =
+          dropdownContent.style.display === "block" ? "none" : "block";
+        suggestions.style.display = "none";
+      });
+
+      // Close dropdown when clicking elsewhere
+      document.addEventListener("click", (e) => {
+        if (!dropdownContent.contains(e.target) && e.target !== menuIcon) {
+          dropdownContent.style.display = "none";
+        }
+        if (!suggestions.contains(e.target)) {
+          suggestions.style.display = "none";
+        }
+      });
+
+      // Handle search input
+      searchBox.addEventListener("input", () => {
+        const searchTerm = searchBox.value.toLowerCase();
+
+        if (searchTerm.length === 0) {
+          suggestions.style.display = "none";
+          filteredResumes = [...resumes].sort((a, b) =>
+            a.name.localeCompare(b.name)
+          );
+          currentPage = 1;
+          displayResumes(filteredResumes, currentPage);
+          return;
+        }
+
+        // Generate suggestions
+        const uniqueNames = [...new Set(resumes.map((r) => r.name))];
+        const filteredNames = uniqueNames
+          .filter((name) => name.toLowerCase().includes(searchTerm))
+          .slice(0, 5);
+
+        if (filteredNames.length > 0) {
+          suggestions.innerHTML = filteredNames
+            .map((name) => {
+              const resume = resumes.find((r) => r.name === name);
+              const iconClass =
+                resume.type === "pdf" ? "fa-file-pdf" : "fa-file-word";
+              const iconColor =
+                resume.type === "pdf" ? "color: #d93025;" : "color: #2b579a;";
+              return `
+                        <div class="suggestion-item">
+                            <i class="fas ${iconClass}" style="${iconColor}"></i>
+                            ${name}
+                        </div>
+                    `;
+            })
+            .join("");
+          suggestions.style.display = "block";
+
+          // Add click event to new suggestion items
+          document.querySelectorAll(".suggestion-item").forEach((item) => {
+            item.addEventListener("click", () => {
+              searchBox.value = item.textContent.trim();
+              suggestions.style.display = "none";
+              performSearch(searchBox.value);
+            });
+          });
+        } else {
+          suggestions.style.display = "none";
+        }
+      });
+
+      // Handle search icon click
+      searchIcon.addEventListener("click", () => {
+        performSearch(searchBox.value);
+      });
+
+      // Handle Enter key press
+      searchBox.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          performSearch(searchBox.value);
+        }
+      });
+
+      // Handle upload icon click
+      uploadIcon.addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      // File upload handler
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files.length > 0) {
+          const file = e.target.files[0];
+          const fileType = file.name.split(".").pop().toLowerCase();
+
+          if (fileType !== "pdf" && fileType !== "docx" && fileType !== "doc") {
+            alert("Please upload only PDF or DOCX files.");
+            return;
+          }
+
+          const newResume = {
+            name: file.name,
+            url: URL.createObjectURL(file),
+            type: fileType,
+            date: new Date().toISOString().split("T")[0],
+          };
+
+          resumes.push(newResume);
+          filteredResumes = [...resumes].sort((a, b) =>
+            a.name.localeCompare(b.name)
+          );
+          currentPage = 1;
+          displayResumes(filteredResumes, currentPage);
+
+          // Reset file input
+          fileInput.value = "";
+        }
+      });
+
+      // Perform search function
+      function performSearch(term) {
+        term = term.toLowerCase().trim();
+        suggestions.style.display = "none";
+
+        if (term === "") {
+          filteredResumes = [...resumes].sort((a, b) =>
+            a.name.localeCompare(b.name)
+          );
+        } else {
+          filteredResumes = resumes
+            .filter((resume) => resume.name.toLowerCase().includes(term))
+            .sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        currentPage = 1;
+        displayResumes(filteredResumes, currentPage);
+      }
+
+      // Display resumes with pagination
+      function displayResumes(resumesToShow, page) {
+        const startIndex = (page - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const paginatedResumes = resumesToShow.slice(startIndex, endIndex);
+
+        if (paginatedResumes.length === 0) {
+          resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-file-search"></i>
+                        <p>No resumes found matching your search.</p>
+                        <p>Try different keywords or upload a new resume.</p>
+                    </div>
+                `;
+          return;
+        }
+
+        let html = "";
+        paginatedResumes.forEach((resume) => {
+          const iconClass =
+            resume.type === "pdf" ? "fa-file-pdf" : "fa-file-word";
+          const typeText = resume.type === "pdf" ? "PDF" : "DOCX";
+          const previewUrl = `preview.html?file=${encodeURIComponent(
+            resume.url
+          )}&name=${encodeURIComponent(resume.name)}`;
+
+          html += `
+                    <div class="resume-item">
+                        <i class="fas ${iconClass} resume-icon"></i>
+                        <div class="resume-info">
+                            <div class="resume-name">
+                                <a href="${previewUrl}" target="_blank">${resume.name}</a>
+                            </div>
+                            <div class="resume-meta">
+                                <span class="resume-type">${typeText}</span>
+                                <span>Uploaded: ${resume.date}</span>
+                            </div>
+                        </div>
+                        <div class="resume-actions">
+                            <button class="download-btn" onclick="window.open('${resume.url}', '_blank')">
+                                <i class="fas fa-download"></i> 
+                            </button>
+                        </div>
+                    </div>
+                `;
+        });
+
+        // Add pagination if needed
+        const totalPages = Math.ceil(resumesToShow.length / itemsPerPage);
+        if (totalPages > 1) {
+          html += `<div class="pagination">`;
+
+          // Previous button
+          if (page > 1) {
+            html += `<button class="page-btn" onclick="changePage(${page - 1})">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>`;
+          }
+
+          // Page numbers
+          const maxVisiblePages = 5;
+          let startPage = Math.max(1, page - Math.floor(maxVisiblePages / 2));
+          let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+          if (endPage - startPage + 1 < maxVisiblePages) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+          }
+
+          if (startPage > 1) {
+            html += `<button class="page-btn" onclick="changePage(1)">1</button>`;
+            if (startPage > 2) {
+              html += `<span style="margin: 0 5px;">...</span>`;
+            }
+          }
+
+          for (let i = startPage; i <= endPage; i++) {
+            html += `<button class="page-btn ${
+              i === page ? "active" : ""
+            }" onclick="changePage(${i})">${i}</button>`;
+          }
+
+          if (endPage < totalPages) {
+            if (endPage < totalPages - 1) {
+              html += `<span style="margin: 0 5px;">...</span>`;
+            }
+            html += `<button class="page-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
+          }
+
+          // Next button
+          if (page < totalPages) {
+            html += `<button class="page-btn" onclick="changePage(${page + 1})">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>`;
+          }
+
+          html += `</div>`;
+        }
+
+        resultsContainer.innerHTML = html;
+      }
+
+      // Change page function (global for HTML onclick)
+      window.changePage = function (page) {
+        currentPage = page;
+        displayResumes(filteredResumes, currentPage);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    </script>
+  </body>
+</html>

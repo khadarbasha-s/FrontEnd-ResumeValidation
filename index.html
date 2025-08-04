@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Search Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .search-container {
+            max-width: 800px;
+            margin: 20px auto;
+            position: relative;
+        }
+        .search-box {
+            width: 100%;
+            padding: 15px 60px;
+            border: 1px solid #dfe1e5;
+            border-radius: 30px;
+            font-size: 18px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            height: 50px;
+        }
+        .search-box:focus {
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .menu-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 20px;
+            color: #5f6368;
+        }
+        .search-icon {
+            position: absolute;
+            right: 80px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4285F4;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        .upload-icon {
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #5f6368;
+            font-size: 20px;
+            background-color: white;
+            border: 1px solid #dfe1e5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            left: 0;
+            top: 70px;
+            background-color: white;
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            z-index: 1;
+            padding: 10px 0;
+        }
+        .dropdown-content a {
+            color: black;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: block;
+            font-size: 16px;
+        }
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+        }
+        .suggestions {
+            display: none;
+            position: absolute;
+            width: 100%;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            z-index: 1;
+            top: 70px;
+        }
+        .suggestion-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .suggestion-item:hover {
+            background-color: #f1f1f1;
+        }
+        .companies-container {
+            display: flex;
+            width: 90%;
+            max-width: 1000px;
+            gap: 30px;
+            margin: 50px auto;
+            justify-content: center;
+        }
+        .company-card {
+            flex: 1;
+            min-width: 250px;
+            height: 300px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .company-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .company-logo {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            position: absolute;
+            top: 15px;
+            left: 15px;
+        }
+        .company-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 60px;
+            margin-bottom: 10px;
+            color: #333;
+            text-align: center;
+        }
+        .company-desc {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .card-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 0 10px;
+        }
+        .card-link {
+            color: #555;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: color 0.3s;
+            font-size: 13px;
+            padding: 3px 0;
+        }
+        .card-link:hover {
+            color: #4285F4;
+        }
+        .card-link::after {
+            content: "○";
+            margin-left: 8px;
+            font-size: 10px;
+            color: #999;
+        }
+        .card-link:hover::after {
+            color: #4285F4;
+        }
+        /* Card-specific backgrounds */
+        #hclCard {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4f0ff 100%);
+            border-top: 5px solid #3C8CE7;
+        }
+        #wiproCard {
+            background: linear-gradient(135deg, #f9f9f9 0%, #fff8e8 100%);
+            border-top: 5px solid #FF4E50;
+        }
+        #accentureCard {
+            background: linear-gradient(135deg, #fafafa 0%, #ffecec 100%);
+            border-top: 5px solid #A71D31;
+        }
+        .file-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="search-container">
+        <div class="menu-icon" id="menuIcon">
+            <i class="fas fa-bars"></i>
+        </div>
+        <input type="text" class="search-box" id="searchBox" placeholder="Search roles...">
+        <div class="search-icon" id="searchIcon">
+            <i class="fas fa-arrow-right"></i>
+        </div>
+        <div class="upload-icon" id="uploadIcon">
+            <i class="fas fa-folder-open"></i>
+        </div>
+        
+        <div class="dropdown-content" id="dropdownContent">
+            <a href="#"><i class="fas fa-briefcase" style="margin-right: 10px;"></i> Hcl Jfs</a>
+            <a href="#"><i class="fas fa-laptop-code" style="margin-right: 10px;"></i> Wipro DS</a>
+            <a href="#"><i class="fas fa-robot" style="margin-right: 10px;"></i> Accenture AI Engineer</a>
+        </div>
+        
+        <div class="suggestions" id="suggestions">
+            <div class="suggestion-item"><i class="fas fa-briefcase" style="margin-right: 10px;"></i> Hcl Jfs</div>
+            <div class="suggestion-item"><i class="fas fa-laptop-code" style="margin-right: 10px;"></i> Wipro DS</div>
+            <div class="suggestion-item"><i class="fas fa-robot" style="margin-right: 10px;"></i> Accenture AI Engineer</div>
+        </div>
+        
+        <input type="file" id="fileInput" class="file-input" multiple>
+    </div>
+    
+    <div class="companies-container">
+        <!-- HCL Card -->
+        <div class="company-card" id="hclCard">
+            <img src="Images/hcl.jpeg" alt="HCL Logo" class="company-logo">
+            <div class="company-name">HCL Technologies</div>
+            <div class="company-desc">Innovative technology services and solutions</div>
+            <div class="card-links">
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">Junior Full Stack Program</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">AI Engineer Roles</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">Cloud Engineering</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">Data Science Positions</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">All Career Opportunities</a>
+            </div>
+        </div>
+        
+        <!-- Wipro Card -->
+        <div class="company-card" id="wiproCard">
+            <img src="Images/wipro.jpeg" alt="Wipro Logo" class="company-logo">
+            <div class="company-name">Wipro</div>
+            <div class="company-desc">Leading global information technology company</div>
+            <div class="card-links">
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">Data Science Roles</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">Artificial Intelligence</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">Cloud Architect</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">Cybersecurity Jobs</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">View All Openings</a>
+            </div>
+        </div>
+        
+        <!-- Accenture Card -->
+        <div class="company-card" id="accentureCard">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/cd/Accenture.svg" alt="Accenture Logo" class="company-logo">
+            <div class="company-name">Accenture</div>
+            <div class="company-desc">Professional services with digital capabilities</div>
+            <div class="card-links">
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">AI Engineer Program</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">SAP Consultant</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">DevOps Engineer</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">Cloud Specialist</a>
+                <a href="http://127.0.0.1:5500/one.html" class="card-link">Explore Careers</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const menuIcon = document.getElementById('menuIcon');
+        const searchBox = document.getElementById('searchBox');
+        const searchIcon = document.getElementById('searchIcon');
+        const uploadIcon = document.getElementById('uploadIcon');
+        const dropdownContent = document.getElementById('dropdownContent');
+        const suggestions = document.getElementById('suggestions');
+        const fileInput = document.getElementById('fileInput');
+        
+        const hclCard = document.getElementById('hclCard');
+        const wiproCard = document.getElementById('wiproCard');
+        const accentureCard = document.getElementById('accentureCard');
+
+        const roles = [
+            { name: 'Hcl Jfs', icon: 'fas fa-briefcase' },
+            { name: 'Wipro DS', icon: 'fas fa-laptop-code' },
+            { name: 'Accenture AI Engineer', icon: 'fas fa-robot' }
+        ];
+
+        // Toggle dropdown menu
+        menuIcon.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdownContent.style.display = dropdownContent.style.display === 'block' ? 'none' : 'block';
+            suggestions.style.display = 'none';
+        });
+
+        // Close dropdown when clicking elsewhere
+        document.addEventListener('click', () => {
+            dropdownContent.style.display = 'none';
+            suggestions.style.display = 'none';
+        });
+
+        // Handle search input
+        searchBox.addEventListener('input', () => {
+            const searchTerm = searchBox.value.toLowerCase();
+            if (searchTerm.length === 0) {
+                suggestions.style.display = 'none';
+                return;
+            }
+            
+            const filteredRoles = roles.filter(role => 
+                role.name.toLowerCase().includes(searchTerm)
+            );
+            
+            if (filteredRoles.length > 0) {
+                suggestions.innerHTML = filteredRoles.map(role => 
+                    `<div class="suggestion-item"><i class="${role.icon}" style="margin-right: 10px;"></i> ${role.name}</div>`
+                ).join('');
+                suggestions.style.display = 'block';
+                
+                // Add click event to new suggestion items
+                document.querySelectorAll('.suggestion-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        searchBox.value = item.textContent.trim();
+                        suggestions.style.display = 'none';
+                    });
+                });
+            } else {
+                suggestions.style.display = 'none';
+            }
+        });
+
+        // Handle search icon click
+        searchIcon.addEventListener('click', () => {
+            if (searchBox.value.trim() !== '') {
+                alert(`Searching for: ${searchBox.value}`);
+            }
+        });
+
+        // Handle upload icon click
+        uploadIcon.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Company card click handlers (now links handle navigation)
+        hclCard.addEventListener('click', (e) => {
+            // Only trigger if not clicking on a link
+            if (!e.target.classList.contains('card-link')) {
+                searchBox.value = 'Hcl Jfs';
+                alert("Showing HCL Technologies opportunities");
+            }
+        });
+
+        wiproCard.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('card-link')) {
+                searchBox.value = 'Wipro DS';
+                alert("Showing Wipro opportunities");
+            }
+        });
+
+        accentureCard.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('card-link')) {
+                searchBox.value = 'Accenture AI Engineer';
+                alert("Showing Accenture opportunities");
+            }
+        });
+    </script>
+</body>
+</html>
